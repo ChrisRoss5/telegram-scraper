@@ -117,3 +117,14 @@ python index.py --help
 - `messages.json`: Contains all scraped message data
 - `media/`: Downloaded media files from posts
 - `media_in_comments/`: Downloaded media files from comments
+
+## Viewer
+
+`telegram-viewer/` is a Vue 3 + Vite UI over `messages.json`. Media URLs assume a static server at `http://127.0.0.1:5500/telegram-scraper/`.
+
+```
+cd telegram-viewer
+npm i
+npm run dev
+```
+
