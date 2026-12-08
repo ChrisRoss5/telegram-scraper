@@ -1,3 +1,4 @@
+import ctypes
 import os
 import json
 from datetime import timedelta
@@ -63,8 +64,32 @@ def setup_directories(media_folder, media_comments_folder, base_dir=None):
     os.makedirs(media_comments_folder, exist_ok=True)
 
 
+def do_not_disturb_off():
+    """True only when Windows confirms Do Not Disturb is off. Any error counts as on."""
+    try:
+        # WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED: 0 = off, 1 = priority only, 2 = alarms only
+        state_name = ctypes.c_uint64(0x0D83063EA3BF1C75)
+        stamp = ctypes.c_uint32(0)
+        profile = ctypes.c_uint32(0)
+        size = ctypes.c_uint32(4)
+        status = ctypes.windll.ntdll.NtQueryWnfStateData(
+            ctypes.byref(state_name),
+            None,
+            None,
+            ctypes.byref(stamp),
+            ctypes.byref(profile),
+            ctypes.byref(size),
+        )
+        return status == 0 and size.value == 4 and profile.value == 0
+    except Exception:
+        return False
+
+
 def send_windows_notification(title, message):
-    """Sends a native Windows 11 toast notification."""
+    """Sends a native Windows 11 toast notification, only if Do Not Disturb is surely off."""
+    if not do_not_disturb_off():
+        print("Do Not Disturb is not surely off. Notification skipped.")
+        return
     try:
         import win11toast
 
